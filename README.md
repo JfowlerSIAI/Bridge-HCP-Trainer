@@ -10,6 +10,11 @@ the high card point (HCP) count, and it checks you — then reveals the breakdow
 ## How to use it
 
 - Type your HCP count and press **Enter** (or click **Check**).
+- After the check, answer **Would you open this hand?** with **Yes, open** or
+  **No, pass**. The trainer opens with 12 or more HCP, or with fewer when the
+  Rule of 20 holds (HCP plus the lengths of the two longest suits is 20 or more),
+  and explains its answer. This follow-up is practice only and doesn't change your
+  streak or accuracy.
 - Press **Enter** again (or **Next hand** / the **N** key) to deal a fresh hand.
 - The strip at the bottom tracks your current streak, best streak (saved in your
   browser), accuracy, and hands played.
@@ -33,7 +38,7 @@ node tests/model-tests.cjs
 ```
 
 Checks dealing (13 distinct cards from one deck), HCP counts and breakdowns for hands
-built by hand, and the Check step. Needs only Node; `app.js` is unchanged.
+built by hand, the Check step, and the "would you open this hand?" follow-up. Needs only Node; `app.js` is unchanged.
 
 ## Deploying (GitHub Pages)
 
@@ -45,5 +50,4 @@ publishes at the URL above.
 ## Possible future additions (not built yet)
 
 - Distribution points (void = 3, singleton = 2, doubleton = 1) and a total.
-- A "would you open this hand?" yes/no follow-up.
 - A timed speed round.

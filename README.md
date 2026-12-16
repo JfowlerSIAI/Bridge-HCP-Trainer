@@ -11,6 +11,9 @@ the high card point (HCP) count, and it checks you — then reveals the breakdow
 
 - Type your HCP count and press **Enter** (or click **Check**).
 - Press **Enter** again (or **Next hand** / the **N** key) to deal a fresh hand.
+- **Timed round (60s)** starts a one-minute round: count as many hands as you can
+  before the clock runs out, then see how many you got right. Hands in a round
+  count toward the stats strip too; a hand left unanswered at the buzzer doesn't.
 - The strip at the bottom tracks your current streak, best streak (saved in your
   browser), accuracy, and hands played.
 
@@ -33,7 +36,7 @@ node tests/model-tests.cjs
 ```
 
 Checks dealing (13 distinct cards from one deck), HCP counts and breakdowns for hands
-built by hand, and the Check step. Needs only Node; `app.js` is unchanged.
+built by hand, the Check step, and the timed round's clock and scoring. Needs only Node; `app.js` is unchanged.
 
 ## Deploying (GitHub Pages)
 
@@ -46,4 +49,3 @@ publishes at the URL above.
 
 - Distribution points (void = 3, singleton = 2, doubleton = 1) and a total.
 - A "would you open this hand?" yes/no follow-up.
-- A timed speed round.

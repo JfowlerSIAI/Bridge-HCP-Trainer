@@ -113,9 +113,32 @@ equal(voidHand.bySuit.map(g => g.cards.length), [0, 2, 7, 4], 'A void suit is ke
 equal(labels(voidHand, 'D'), ['A', 'Q', '6', '5', '4', '3', '2'], 'Cards within a suit are sorted high to low');
 equal(labels(voidHand, 'C'), ['K', '10', '9', '8'], 'The ten sorts between the jack and the nine');
 
+/* ---------- Distribution points ---------- */
+// Void = 3, singleton = 2, doubleton = 1; each expected value is counted by hand from the suit lengths.
+const shaped = [
+  { text: 'S:AK5 H:QJ2 D:T987 C:A43', lengths: [3, 3, 4, 3], dist: 0,
+    line: 'Distribution: no short suits (0) — total 14' },
+  { text: 'H:J3 D:2QA6534 C:9TK8', lengths: [0, 2, 7, 4], dist: 4, // void 3 + doubleton 1
+    line: 'Distribution: ♠ void (3) + ♥ doubleton (1) = 4 — total 10 + 4 = 14' },
+  { text: 'S:A H:KQJ5432 D:AKQ C:32', lengths: [1, 7, 3, 2], dist: 3, // singleton 2 + doubleton 1; HCP 4 + 6 + 9
+    line: 'Distribution: ♠ singleton (2) + ♣ doubleton (1) = 3 — total 19 + 3 = 22' },
+  { text: 'S:AK H:QJ D:T98765432', lengths: [2, 2, 9, 0], dist: 5, // two doubletons and a void
+    line: 'Distribution: ♠ doubleton (1) + ♥ doubleton (1) + ♣ void (3) = 5 — total 10 + 5 = 15' },
+  { text: 'S:AKQJT98765432', lengths: [13, 0, 0, 0], dist: 9, // three voids, the most possible
+    line: 'Distribution: ♥ void (3) + ♦ void (3) + ♣ void (3) = 9 — total 10 + 9 = 19' }
+];
+for (const s of shaped) {
+  const { hand } = dealChosen(s.text);
+  equal(hand.bySuit.map(g => g.cards.length), s.lengths, s.text + ': suit lengths');
+  equal(hand.dist, s.dist, s.text + ': distribution points are ' + s.dist);
+  equal(app.distributionPoints(hand.bySuit), s.dist, s.text + ': distributionPoints agrees with the dealt hand');
+  equal(app.distributionText(hand.bySuit, hand.hcp), s.line, s.text + ': distribution text');
+}
+
 /* ---------- Many random deals ---------- */
 const DEALS = 20000, seen = Object.fromEntries(deck.map(c => [key(c), 0]));
-let total = 0, shapeOk = true, countOk = true;
+let total = 0, shapeOk = true, countOk = true, distOk = true;
+const SHORT = [3, 2, 1];
 for (let n = 0; n < DEALS; n++) {
   const hand = app.dealHand(), keys = handKeys(hand);
   const sorted = hand.bySuit.every(g => g.cards.every((c, i, a) => i === 0 || RANK_ORDER.indexOf(a[i - 1].rank.key) < RANK_ORDER.indexOf(c.rank.key)));
@@ -123,11 +146,14 @@ for (let n = 0; n < DEALS; n++) {
   if (keys.length !== 13 || new Set(keys).size !== 13 || !keys.every(k => k in seen) || !sorted || !grouped ||
       hand.bySuit.map(g => g.suit.key).join('') !== SUIT_ORDER) shapeOk = false;
   if (hand.hcp !== count(keys) || hand.hcp < 0 || hand.hcp > 37) countOk = false;
+  const dist = [...SUIT_ORDER].reduce((n, s) => n + (SHORT[keys.filter(k => k[0] === s).length] || 0), 0);
+  if (hand.dist !== dist || hand.dist < 0 || hand.dist > 9) distOk = false;
   total += hand.hcp;
   keys.forEach(k => { seen[k]++; });
 }
 ok(shapeOk, 'Every deal is 13 distinct cards from one deck, in spades-hearts-diamonds-clubs groups, each sorted high to low');
 ok(countOk, 'Every deal reports the HCP counted independently from its cards');
+ok(distOk, 'Every deal reports the distribution points counted independently from its suit lengths');
 // 13 of 40 points' worth of 52 cards: the mean is 40 * 13 / 52 = 10. The hand SD is about 4.1, so the
 // mean of 20,000 deals has SD about 0.03; 0.15 is 5 SD. Each card is dealt with probability 1/4:
 // 5,000 expected, SD sqrt(20000 * 1/4 * 3/4) ≈ 61; 400 is over 6 SD.
@@ -143,6 +169,7 @@ const showChosen = text => withScript(text, () => app.newHand());
 equal([$('stat-streak').textContent, $('stat-accuracy').textContent, $('stat-hands').textContent], [0, '—', 0], 'Stats start empty');
 showChosen('S:AK5 H:QJ2 D:T987 C:A43');
 equal(honors(), 0, 'Honors are not highlighted before the answer');
+equal($('distribution').textContent, '', 'Distribution points are hidden before the answer');
 $('guess').value = '  ';
 submit();
 equal([$('result').textContent, $('stat-hands').textContent], ['Enter a number first.', 0], 'An empty answer asks for a number and is not counted');
@@ -150,12 +177,14 @@ $('guess').value = '14';
 submit();
 equal($('result').textContent, '✓ Correct — 14 points', 'The right count is marked correct');
 equal($('breakdown').textContent, '♠A (4) + ♠K (3) + ♥Q (2) + ♥J (1) + ♣A (4) = 14', 'The breakdown is shown after answering');
+equal($('distribution').textContent, 'Distribution: no short suits (0) — total 14', 'Distribution points and the total are shown after answering');
 equal(honors(), 5, 'All five honors are highlighted after the answer');
 equal([$('stat-streak').textContent, $('stat-best').textContent, $('stat-accuracy').textContent, $('stat-hands').textContent], [1, 1, '100%', 1], 'Stats after one correct hand');
 equal(page.store['bridgeHcp.bestStreak'], '1', 'The best streak is saved');
 ok($('guess').disabled && $('check-btn').hidden && !$('next-btn').hidden && page.focused === $('next-btn'), 'After answering, Next hand replaces Check and takes focus');
 submit(); // Enter again deals the next hand
 ok(!$('guess').disabled && $('guess').value === '' && $('result').textContent === '' && page.focused === $('guess'), 'Enter after answering deals a fresh hand');
+equal($('distribution').textContent, '', 'A fresh hand clears the distribution line');
 showChosen('S:T98 H:T987 D:T98 C:765');
 $('guess').value = '3';
 submit();
@@ -167,6 +196,11 @@ ok(!$('guess').disabled && $('result').textContent === '' && $('check-btn').hidd
 const pending = vm.runInContext('current', app);
 page.keydown({ key: 'N' });
 ok(vm.runInContext('current', app) === pending, 'N does nothing while a hand is unanswered');
+showChosen('H:J3 D:2QA6534 C:9TK8');
+$('guess').value = '10';
+submit();
+equal($('result').textContent, '✓ Correct — 10 points', 'The answer is still the HCP count, without distribution');
+equal($('distribution').textContent, 'Distribution: ♠ void (3) + ♥ doubleton (1) = 4 — total 10 + 4 = 14', 'A void and a doubleton are shown with the total after answering');
 
 /* ---------- The timed round ---------- */
 equal([0, 500, 1000, 1500, 59001, 59999, 60000, 75000].map(ms => app.secondsLeft(0, ms)), [60, 60, 59, 59, 1, 1, 0, 0], 'The clock shows whole seconds left, rounded up, and stops at 0');
@@ -202,12 +236,12 @@ equal($('result').textContent, 'Time! 1 of 2 correct in 60 seconds.', 'At 0:00 t
 equal(page.cleared, [1], 'The round stops its interval');
 ok(!$('round-btn').hidden && $('timer').hidden, 'The round button comes back and the clock is hidden');
 ok($('guess').disabled && $('check-btn').hidden && !$('next-btn').hidden && page.focused === $('next-btn'), 'After the round, Next hand takes focus');
-equal($('stat-hands').textContent, 4, 'Round hands count in the stats strip (2 before + 2 in the round)');
+equal($('stat-hands').textContent, 5, 'Round hands count in the stats strip (3 before + 2 in the round)');
 submit();
 ok(!$('guess').disabled && $('result').textContent === '', 'Enter after the round goes back to practice');
 $('guess').value = '4';
 submit();
-equal($('stat-hands').textContent, 5, 'Practice after the round still counts hands');
+equal($('stat-hands').textContent, 6, 'Practice after the round still counts hands');
 submit();
 // An answer sent after time ran out but before the next tick is not counted.
 $('round-btn').handlers.click();
@@ -215,7 +249,7 @@ showChosen('S:JT9 H:J32 D:J54 C:J876');
 clock += 60000;
 $('guess').value = '4';
 submit();
-equal([$('result').textContent, $('stat-hands').textContent], ['Time! No hands answered in 60 seconds.', 5], 'A late answer ends the round and is not counted');
+equal([$('result').textContent, $('stat-hands').textContent], ['Time! No hands answered in 60 seconds.', 6], 'A late answer ends the round and is not counted');
 equal(page.cleared, [1, 2], 'The late answer stops the second round too');
 
 equal(load({ 'bridgeHcp.bestStreak': '7' }) && page.ids['stat-best'].textContent, 7, 'A saved best streak is shown on load');

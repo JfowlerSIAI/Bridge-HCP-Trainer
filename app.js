@@ -56,7 +56,20 @@ function dealHand() {
       .sort((a, b) => RANKS.indexOf(a.rank) - RANKS.indexOf(b.rank)),
   }));
   const hcp = cards.reduce((sum, c) => sum + c.rank.points, 0);
-  return { bySuit, hcp };
+  return { bySuit, hcp, dist: distributionPoints(bySuit) };
+}
+
+/* ---- Distribution points ------------------------------------------------- */
+
+// Short suits score extra: void = 3, singleton = 2, doubleton = 1.
+const SHORT_SUITS = [
+  { name: "void", points: 3 },
+  { name: "singleton", points: 2 },
+  { name: "doubleton", points: 1 },
+];
+
+function distributionPoints(bySuit) {
+  return bySuit.reduce((sum, g) => sum + (SHORT_SUITS[g.cards.length]?.points || 0), 0);
 }
 
 /* ---- HCP breakdown ------------------------------------------------------- */
@@ -73,6 +86,18 @@ function breakdownText(bySuit, hcp) {
   }
   if (honors.length === 0) return "No honor cards — a flat 0.";
   return `${honors.join(" + ")} = ${hcp}`;
+}
+
+// Build a string like "Distribution: ♠ void (3) + ♥ doubleton (1) = 4 — total 10 + 4 = 14".
+function distributionText(bySuit, hcp) {
+  const parts = [];
+  for (const group of bySuit) {
+    const short = SHORT_SUITS[group.cards.length];
+    if (short) parts.push(`${group.suit.symbol} ${short.name} (${short.points})`);
+  }
+  if (parts.length === 0) return `Distribution: no short suits (0) — total ${hcp}`;
+  const dist = distributionPoints(bySuit);
+  return `Distribution: ${parts.join(" + ")} = ${dist} — total ${hcp} + ${dist} = ${hcp + dist}`;
 }
 
 /* ---- Rendering ----------------------------------------------------------- */
@@ -164,8 +189,9 @@ const checkBtn = document.getElementById("check-btn");
 const nextBtn = document.getElementById("next-btn");
 const resultEl = document.getElementById("result");
 const breakdownEl = document.getElementById("breakdown");
+const distributionEl = document.getElementById("distribution");
 
-let current = null; // { bySuit, hcp }
+let current = null; // { bySuit, hcp, dist }
 let answered = false;
 
 function newHand() {
@@ -175,6 +201,7 @@ function newHand() {
   resultEl.textContent = "";
   resultEl.className = "result";
   breakdownEl.textContent = "";
+  distributionEl.textContent = "";
   guessInput.value = "";
   guessInput.disabled = false;
   checkBtn.hidden = false;
@@ -213,6 +240,7 @@ function checkGuess() {
   }
 
   breakdownEl.textContent = breakdownText(current.bySuit, current.hcp);
+  distributionEl.textContent = distributionText(current.bySuit, current.hcp);
   renderHand(current.bySuit, { showHonors: true });
   renderStats();
 

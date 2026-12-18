@@ -29,14 +29,20 @@
           max="37"
           inputmode="numeric"
           placeholder="?"
-          aria-label="Enter your high card point count"
         />
         <button type="submit" id="check-btn">Check</button>
         <button type="button" id="next-btn" class="secondary" hidden>Next hand</button>
       </form>
 
+      <div class="round-bar">
+        <button type="button" id="round-btn" class="secondary">Timed round (60s)</button>
+        <span id="timer" class="timer" role="timer" aria-label="Time left in the round" hidden>1:00</span>
+      </div>
+
       <p id="result" class="result" role="status" aria-live="polite"></p>
       <p id="breakdown" class="breakdown" aria-live="polite"></p>
+      <p id="distribution" class="breakdown distribution" aria-live="polite"></p>
+
 
       <div id="opening" class="opening" role="group" aria-labelledby="opening-question" hidden>
         <p id="opening-question" class="opening-question">Would you open this hand?</p>

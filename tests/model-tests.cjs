@@ -19,6 +19,7 @@ function element(tag) {
     appendChild(child) { this.children.push(child); return child; },
     append(...kids) { kids.forEach(k => this.children.push(k)); },
     addEventListener(type, fn) { this.handlers[type] = fn; },
+    scrollIntoView({ block }) { this.scrollBlock = block; this.focusAtScroll = page.focused; },
     focus() { page.focused = this; } };
   el.classList = { add: name => { el.className += ' ' + name; }, contains: name => el.className.split(' ').includes(name) };
   Object.defineProperty(el, 'innerHTML', { set() { el.children = []; } });
@@ -333,6 +334,7 @@ equal([$('opening-result').textContent, $('opening-result').className],
   ['✗ This one opens — 10 HCP + 5 + 5 cards in the two longest suits = 20; the Rule of 20 says open.', 'opening-result bad'],
   'Passing a Rule of 20 hand is marked wrong, with the reason');
 ok($('open-yes').disabled && $('open-no').disabled && page.focused === $('next-btn'), 'The opening choices lock and focus returns to Next hand');
+ok($('opening-result').scrollBlock === 'nearest' && $('opening-result').focusAtScroll === $('next-btn'), 'Reveal the verdict after focusing Next hand');
 click('open-yes');
 ok($('opening-result').className === 'opening-result bad', 'A second opening answer is ignored');
 equal(statsNow(), before, 'The opening answer does not change the HCP stats');

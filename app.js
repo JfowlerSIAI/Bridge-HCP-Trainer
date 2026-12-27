@@ -378,6 +378,7 @@ function answerOpening(saidOpen) {
   openYesBtn.disabled = true;
   openNoBtn.disabled = true;
   nextBtn.focus();
+  openingResultEl.scrollIntoView({ block: "nearest" });
 }
 
 /* ---- Events -------------------------------------------------------------- */

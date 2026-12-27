@@ -348,6 +348,32 @@ equal([$('opening-result').textContent, $('opening-result').className],
 $('next-btn').handlers.keydown({ key: 'n' });
 ok($('opening').hidden && !$('guess').disabled, 'N after the opening answer deals a new hand');
 
+/* ---------- Distribution and opening decisions in a timed round ---------- */
+// Both hands are 5-5-2-1. Adding the heart jack moves the Rule of 20 sum from 19 to 20.
+withScript('S:AQ954 H:K9876 D:32 C:4', () => click('round-btn'));
+answer('12'); // 9 HCP plus 3 for the short suits
+equal($('result').textContent, '✗ You said 12 — it was 9', 'A timed answer of HCP plus distribution is a miss');
+equal($('distribution').textContent, 'Distribution: ♦ doubleton (1) + ♣ singleton (2) = 3 — total 9 + 3 = 12',
+  'The trainer still explains the combined total after a miss');
+const afterMiss = statsNow();
+click('open-no');
+equal($('opening-result').textContent, '✓ Right — 9 HCP + 5 + 5 cards in the two longest suits = 19; the Rule of 20 says pass.',
+  'A combined total of 12 does not make this 9-count an opener');
+equal(statsNow(), afterMiss, 'A correct pass cannot undo the timed HCP miss');
+
+withScript('S:AQ954 H:KJ876 D:32 C:4', () => click('next-btn'));
+ok($('distribution').textContent === '' && $('opening').hidden && $('opening-result').textContent === '',
+  'The next timed hand hides the previous distribution and opening advice');
+answer('10');
+const afterHit = statsNow();
+click('open-no');
+equal($('opening-result').textContent, '✗ This one opens — 10 HCP + 5 + 5 cards in the two longest suits = 20; the Rule of 20 says open.',
+  'With one more HCP the same shape now opens');
+equal(statsNow(), afterHit, 'A wrong pass cannot break the timed HCP streak');
+runOut();
+equal(score(), ['Time! 1 of 2 correct in 60 seconds.'], 'Only the two HCP answers count toward the round score');
+equal(statsNow(), afterHit, 'Ending the round does not count the revealed hand again');
+
 equal(load({ 'bridgeHcp.bestStreak': '7' }) && page.ids['stat-best'].textContent, 7, 'A saved best streak is shown on load');
 equal(load({ 'bridgeHcp.bestStreak': 'junk' }) && page.ids['stat-best'].textContent, 0, 'An unreadable saved best counts as 0');
 

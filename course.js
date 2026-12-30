@@ -24,6 +24,119 @@ const lessons = [
         why: "The ace and queen of spades give 6. Two kings add 6 more. The lone heart adds no HCP."
       }
     ]
+  },
+  {
+    title: "Short suits",
+    tip: "Count distribution points alone. A void (no cards) earns 3, a singleton (one card) earns 2 and a doubleton (two cards) earns 1. Longer suits earn zero. Short suits can help you win tricks with trumps once you and partner have a fit.",
+    question: "How many distribution points do you hold?",
+    deals: [
+      {
+        hand: "A864 K73 QJ5 982", options: ["0", "1", "3"], answer: "0",
+        why: "The lengths are 4, 3, 3 and 3. Every suit has at least three cards, so the short-suit count is zero."
+      },
+      {
+        hand: "A8642 K973 QJ 82", options: ["1", "2", "3"], answer: "2",
+        why: "Diamonds and clubs are both doubletons. Each earns 1. The diamond honors belong in the separate HCP count."
+      },
+      {
+        hand: "A8642 K QJ65 982", options: ["1", "2", "5"], answer: "2",
+        why: "The lone heart is a singleton. Its length earns 2 distribution points. Its rank gives 3 HCP when you count high cards."
+      },
+      {
+        hand: "A8642 K973 QJ65 -", options: ["0", "2", "3"], answer: "3",
+        why: "No clubs means a void, worth 3. These four hands all have the same 10 HCP. Changing the suit lengths changed only the distribution count."
+      }
+    ]
+  },
+  {
+    title: "Rule of 20",
+    tip: "Imagine you are first or second to bid and nobody has opened. Add HCP to the lengths of the two longest suits. Leave out distribution points. In the quick drill, open with 12 or more HCP or a sum of at least 20. At the table, this is a guide for close decisions.",
+    question: "Which sum and decision match the quick drill?",
+    deals: [
+      {
+        hand: "862 AQ74 KQ93 85", options: ["18 · Pass", "19 · Pass", "20 · Open"], answer: "19 · Pass",
+        why: "Hearts give 6 HCP and diamonds 5. Add the two four-card suits. 11 + 4 + 4 = 19, one short."
+      },
+      {
+        hand: "86 AQ742 KQ93 85", options: ["19 · Pass", "20 · Open", "21 · Open"], answer: "20 · Open",
+        why: "A fifth heart changes the decision at the same 11 HCP. With 11 + 5 + 4 = 20, you reach the threshold exactly."
+      },
+      {
+        hand: "86 AQ742 KQ953 8", options: ["19 · Pass", "20 · Open", "21 · Open"], answer: "21 · Open",
+        why: "The two longest suits can tie. Count both five-card suits once. 11 + 5 + 5 = 21."
+      },
+      {
+        hand: "J86 AQ74 KQ9 852", options: ["19 · Open", "19 · Pass", "20 · Open"], answer: "19 · Open",
+        why: "The spade jack brings the HCP count to 12. The sum is 12 + 4 + 3 = 19. The drill opens on high cards alone this time."
+      }
+    ]
+  },
+  {
+    title: "Opening bids",
+    tip: "You have enough to open. A bid of one aims for seven tricks. We choose a five-card major (hearts or spades) first here. Otherwise bid 1NT (no trump) with 15–17 HCP and a balanced 4-3-3-3, 4-4-3-2 or 5-3-3-2 shape, in any suit order. Next try the longer minor (clubs or diamonds). With equal minors choose clubs at 3–3 and diamonds at 4–4.",
+    question: "Nobody has bid. What do you open?",
+    deals: [
+      {
+        hand: "K73 AQ84 K62 K95", options: ["1 club", "1 heart", "1NT"], answer: "1NT",
+        why: "You have 15 HCP and a balanced hand. Four hearts fall short of a five-card major, so open at the bottom of the 1NT range."
+      },
+      {
+        hand: "K73 AQ854 K62 K9", options: ["1 heart", "1NT", "1 diamond"], answer: "1 heart",
+        why: "You still have 15 HCP, now with five hearts. SAYC also allows 1NT with a balanced five-card major. This lesson’s agreement shows the major first."
+      },
+      {
+        hand: "KQ986 A742 K5 J6", options: ["1 heart", "1 spade", "1NT"], answer: "1 spade",
+        why: "Your 13 HCP include 5 in spades. The five spades qualify as an opening major. Hearts have only four cards."
+      },
+      {
+        hand: "A83 K6 Q4 AK8652", options: ["1NT", "1 diamond", "1 club"], answer: "1 club",
+        why: "You have 16 HCP but a 6-3-2-2 shape. That falls outside our balanced shapes. Show the six-card minor."
+      },
+      {
+        hand: "AK84 Q73 K62 Q95", options: ["1 spade", "1 club", "1 diamond"], answer: "1 club",
+        why: "At 14 HCP you are below the 1NT range. You have only four spades. Three clubs and three diamonds point to clubs."
+      },
+      {
+        hand: "AQ7 K8 KJ64 AJ52", options: ["1 diamond", "1 club", "1NT"], answer: "1 diamond",
+        why: "At 18 HCP you are above the 1NT range and have no five-card major. With four cards in each minor, start with diamonds."
+      }
+    ]
+  },
+  {
+    title: "First replies",
+    tip: "Partner opened and the opponents passed. At the same level, bids go up from clubs to diamonds, hearts, spades and no trump. Here you hold a balanced hand with at most 9 HCP. Pass below 6. Otherwise raise partner’s major to two with at least three cards in support. Over a minor, show a four-card major at one. Without a fit or a major you can show at one, bid 1NT. These examples leave stronger hands for later.",
+    deals: [
+      {
+        hand: "862 K74 A853 J62", question: "Partner opens 1 heart. What do you reply?",
+        options: ["Pass", "1NT", "2 hearts"], answer: "2 hearts",
+        why: "You have 8 HCP and three hearts. Partner’s five or more give you a fit of at least eight hearts together. Raise one level."
+      },
+      {
+        hand: "873 K965 Q42 J73", question: "Partner opens 1 club. What do you reply?",
+        options: ["1 heart", "1NT", "Pass"], answer: "1 heart",
+        why: "You have 6 HCP. Show your four hearts at the one level. As responder, four cards suffice to suggest this major."
+      },
+      {
+        hand: "AQ74 862 953 K72", question: "Partner opens 1 diamond. What do you reply?",
+        options: ["2 diamonds", "1 spade", "1NT"], answer: "1 spade",
+        why: "Your 9 HCP give you a reply. Show the four spades so partner can tell you about support."
+      },
+      {
+        hand: "Q874 963 852 J64", question: "Partner opens 1 diamond. What do you reply?",
+        options: ["1 spade", "1NT", "Pass"], answer: "Pass",
+        why: "You have four spades again, but a queen and a jack give only 3 HCP. This hand is too weak for a reply."
+      },
+      {
+        hand: "84 K963 Q752 Q84", question: "Partner opens 1 spade. What do you reply?",
+        options: ["1NT", "2 hearts", "2 spades"], answer: "1NT",
+        why: "Your 7 HCP are enough to respond. Two spades fall short of support. Hearts would have to come in at the two level, which takes more strength."
+      },
+      {
+        hand: "K98 Q74 8763 A52", question: "Partner opens 1 spade. What do you reply?",
+        options: ["1NT", "2 spades", "2 diamonds"], answer: "2 spades",
+        why: "Your 9 HCP and three spades give you a simple raise. Partner now knows you have support."
+      }
+    ]
   }
 ];
 
@@ -124,6 +237,7 @@ function startCourse() {
       byId("why").textContent = deal.why + score;
       byId("next").textContent = last ? "Repeat lesson" : "Next hand";
     }
+    byId("continue").hidden = !answered || !last || current + 1 === lessons.length;
     if (focus) byId(focus).focus();
   }
 
@@ -136,7 +250,10 @@ function startCourse() {
     };
     byId("lessons").append(button);
   });
-  byId("lessons").hidden = lessons.length === 1;
+  byId("continue").onclick = () => {
+    current++;
+    render("topic");
+  };
   byId("next").onclick = () => {
     nextDeal(lessons[current], states[current]);
     render("topic");

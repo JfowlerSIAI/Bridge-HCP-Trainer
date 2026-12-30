@@ -34,10 +34,19 @@ plain HTML, CSS, and JavaScript, no build step.
 ## Guided course
 
 Open **Try the guided course** below the drill or open `course.html` directly.
-Practice four hands, one at a time. Choose an answer by clicking it or by
-using Tab and Enter. The page explains each count and shows a score after
-the fourth hand. Repeat the lesson for a fresh score. Course answers do
-not affect the drill’s streak or the timed round.
+The five lessons cover high cards, short suits, the Rule of 20, one-level
+openings and simple replies. Pick any lesson. Click an answer or use Tab
+and Enter for an explanation. Each lesson has its own score. Repeat a
+lesson to start it fresh. Reloading the page clears course progress. The
+drill’s streak and timed round stay separate.
+
+The bidding examples use a beginner subset of the
+[ACBL Standard American Yellow Card system](https://web2.acbl.org/documentLibrary/play/sayc_book.pdf).
+We show a five-card major before considering 1NT in these hands. SAYC
+also allows 1NT with a balanced five-card major. The quick drill uses its
+own 12 HCP shortcut alongside the
+[Rule of 20](https://cdn.acbl.org/assets/documents/teachers/Teacher-Manuals/Commonly-Used-Conventions-Lesson-3.pdf#page=8).
+Both links are optional references. The course runs without a connection.
 
 ## Run it locally
 

@@ -28,8 +28,16 @@ You are only asked for the HCP count.
 - The strip at the bottom tracks your current streak, best streak (saved in your
   browser), accuracy, and hands played.
 
-No accounts, no sign-in, nothing leaves your browser. Just three static files —
+No accounts, no sign-in, nothing leaves your browser. The drill and course use
 plain HTML, CSS, and JavaScript, no build step.
+
+## Guided course
+
+Open **Try the guided course** below the drill or open `course.html` directly.
+Practice four hands, one at a time. Choose an answer by clicking it or by
+using Tab and Enter. The page explains each count and shows a score after
+the fourth hand. Repeat the lesson for a fresh score. Course answers do
+not affect the drill’s streak or the timed round.
 
 ## Run it locally
 
@@ -44,6 +52,7 @@ python -m http.server 8000
 
 ```
 node tests/model-tests.cjs
+node tests/course-tests.cjs
 ```
 
 Checks dealing (13 distinct cards from one deck), HCP counts and breakdowns for hands
